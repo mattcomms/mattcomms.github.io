@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ccc8c1">
+  <title>@mattcomms — Art Prints</title>
+  <meta name="description" content="A3 art print catalog by @mattcomms.">
+  <meta name="robots" content="noindex, nofollow"
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { stone: '#ccc8c1', ink: '#2b2a1d' },
+          fontFamily: { sans: ['Inter', "'Helvetica Neue'", 'Helvetica', 'Arial', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    [hidden] { display: none !important; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body { background: #ccc8c1; color: #2b2a1d; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+    dialog { color: #2b2a1d; }
+    dialog::backdrop { background: rgba(43, 42, 29, .75); }
+    dialog[open] { animation: pop .18s ease-out; }
+    .save-btn[aria-pressed="true"] { background: #2b2a1d; color: #ccc8c1; }
+    .save-btn[aria-pressed="true"] svg { fill: currentColor; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+    html:has(dialog[open]) { overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+
+<body class="font-sans antialiased min-h-screen">
+
+  <!-- Sticky header + search -->
+  <header class="sticky top-0 z-30 bg-stone border-b border-ink/15">
+    <div class="mx-auto max-w-6xl px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-lg min-[380px]:text-xl font-extrabold tracking-tight">@mattcomms</h1>
+        <div class="flex shrink-0 items-center gap-1.5 min-[380px]:gap-2">
+        <button id="picksBtn" type="button" aria-haspopup="dialog"
+          class="flex h-10 items-center gap-1.5 rounded-full border border-ink pl-2.5 pr-1.5 min-[380px]:pl-3 min-[380px]:pr-2 text-sm font-semibold active:scale-95 transition">
+          <span class="hidden min-[380px]:inline">My Picks</span><span class="min-[380px]:hidden">Picks</span>
+          <span id="picksCount" class="min-w-[1.5rem] rounded-full bg-ink px-1.5 py-0.5 text-center text-xs font-bold text-stone">0</span>
+        </button>
+        <button id="pricingBtn" type="button" aria-haspopup="dialog"
+          class="h-10 rounded-full bg-ink px-3 min-[380px]:px-4 text-sm font-semibold text-stone active:scale-95 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+          Pricing
+        </button>
+        </div>
+      </div>
+
+      <div class="relative mt-3">
+        <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+          placeholder="Search title, show or collection" aria-label="Search prints"
+          class="h-12 w-full rounded-xl border border-ink/30 bg-white/35 pl-12 pr-12 text-base font-medium placeholder:text-ink/60 focus:border-ink focus:bg-white/55 focus:outline-none focus:ring-1 focus:ring-ink">
+        <button id="clearSearch" type="button" aria-label="Clear search" hidden
+          class="absolute right-1 top-1 h-10 w-10 rounded-lg text-2xl leading-none">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-6xl px-4 pb-32">
+
+    <!-- Filters -->
+    <section aria-label="Filters" class="pt-3">
+      <div id="categories" role="group" aria-label="Collection" class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1"></div>
+
+      <div class="mt-2 flex items-center justify-between gap-3">
+        <div class="relative min-w-0 flex-1 sm:max-w-xs">
+          <select id="series" aria-label="Show, movie or game"
+            class="h-11 w-full appearance-none truncate rounded-xl border border-ink/30 bg-transparent pl-4 pr-10 text-base font-medium focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"></select>
+          <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <p id="count" aria-live="polite" class="shrink-0 text-sm font-medium text-ink/75"></p>
+      </div>
+    </section>
+
+    <!-- Grid -->
+    <ul id="grid" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-5 md:gap-y-7 lg:grid-cols-4"></ul>
+
+    <!-- Empty state -->
+    <div id="empty" hidden class="py-20 text-center">
+      <p class="text-lg font-bold">No prints found</p>
+      <p class="mt-1 text-sm text-ink/75">Try a different search or filter.</p>
+      <button id="reset" type="button" class="mt-5 h-11 rounded-full bg-ink px-6 text-sm font-semibold text-stone">Reset Filters</button>
+    </div>
+
+    <noscript><p class="py-20 text-center font-medium">Please enable JavaScript to view the print catalog.</p></noscript>
+  </main>
+
+  <!-- Artwork lightbox -->
+  <dialog id="artModal" aria-labelledby="artTitle"
+    class="m-auto max-h-[calc(100%-1rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-stone p-0 shadow-2xl">
+    <div class="relative p-3">
+      <button type="button" data-close aria-label="Close" autofocus
+        class="absolute right-5 top-5 z-10 h-11 w-11 rounded-full bg-ink text-2xl leading-none text-stone ring-1 ring-stone/50">&times;</button>
+      <!-- A3 frame; width is capped by screen height so the caption stays visible -->
+      <div id="artFrame" class="mx-auto aspect-[1/1.414] w-full overflow-hidden rounded-lg" style="max-width: calc((100vh - 15rem) / 1.414); max-width: calc((100dvh - 15rem) / 1.414);"></div>
+      <div class="px-1 pb-1 pt-3">
+        <h2 id="artTitle" class="text-lg font-bold leading-tight"></h2>
+        <p id="artMeta" class="mt-1 text-sm font-medium text-ink/75"></p>
+        <button id="artSave" type="button" class="save-btn mt-3 h-11 w-full rounded-full border border-ink text-sm font-semibold"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Pricing -->
+  <dialog id="pricingModal" aria-labelledby="pricingTitle"
+    class="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-2xl bg-stone p-0 shadow-2xl">
+    <div class="p-5">
+      <div class="flex items-center justify-between">
+        <h2 id="pricingTitle" class="text-2xl font-extrabold tracking-tight">Pricing</h2>
+        <button type="button" data-close aria-label="Close pricing" autofocus class="h-11 w-11 rounded-full bg-ink text-2xl leading-none text-stone">&times;</button>
+      </div>
+
+      <dl class="mt-4 divide-y divide-ink/20 border-y border-ink/20">
+        <div class="flex justify-between gap-4 py-3">
+          <dt class="font-medium">Size</dt>
+          <dd class="text-right font-semibold">All prints are A3<br><span class="text-sm font-medium text-ink/75">297 × 420 mm</span></dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-4 py-3">
+          <dt class="font-medium">Single print</dt>
+          <dd class="text-xl font-extrabold">$30 <span class="text-sm font-medium">each</span></dd>
+        </div>
+      </dl>
+
+      <h3 class="mt-5 text-sm font-bold">Bundle deals</h3>
+      <ul class="mt-2 space-y-2 rounded-xl bg-ink p-2 text-stone">
+        <li class="flex items-center justify-between gap-3 rounded-lg border border-stone/25 px-3 py-3">
+          <div><p class="font-bold">Buy 2, Get 2 Free</p><p class="text-sm text-stone/80">4 prints</p></div>
+          <p class="text-2xl font-extrabold">$60</p>
+        </li>
+        <li class="flex items-center justify-between gap-3 rounded-lg border border-stone/25 px-3 py-3">
+          <div><p class="font-bold">Buy 3, Get 3 Free</p><p class="text-sm text-stone/80">6 prints</p></div>
+          <p class="text-2xl font-extrabold">$90</p>
+        </li>
+        <li class="flex items-center justify-between gap-3 rounded-lg border border-stone/25 px-3 py-3">
+          <div><p class="font-bold">Buy 4, Get 4 Free</p><p class="text-sm text-stone/80">8 prints</p></div>
+          <p class="text-2xl font-extrabold">$120</p>
+        </li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- My Picks -->
+  <dialog id="picksModal" aria-labelledby="picksTitle"
+    class="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-2xl bg-stone p-0 shadow-2xl open:flex open:flex-col">
+    <div class="flex items-center justify-between border-b border-ink/20 p-4">
+      <h2 id="picksTitle" class="text-2xl font-extrabold tracking-tight">My Picks</h2>
+      <button type="button" data-close aria-label="Close My Picks" autofocus class="h-11 w-11 rounded-full bg-ink text-2xl leading-none text-stone">&times;</button>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto px-4">
+      <p id="picksEmpty" class="py-12 text-center text-sm font-medium">Tap the bookmark on any print to add it here.</p>
+      <ul id="picksList" class="divide-y divide-ink/20"></ul>
+      <button id="clearPicks" type="button" class="my-2 h-11 text-sm font-semibold underline underline-offset-4">Clear list</button>
+    </div>
+    <div id="picksSummary" aria-live="polite" class="bg-ink p-4 text-stone">
+      <div class="flex items-baseline justify-between gap-3">
+        <p id="picksQty" class="font-semibold"></p>
+        <p id="picksTotal" class="text-3xl font-extrabold"></p>
+      </div>
+      <p id="picksSaving" class="text-sm text-stone/80"></p>
+      <p id="picksNudge" class="mt-2 rounded-lg border border-stone/40 px-3 py-2 text-sm font-semibold"></p>
+      <p class="mt-2 text-xs text-stone/80">Show this screen at the stall. Subject to availability.</p>
+    </div>
+  </dialog>
+
+  <!-- Sold-out toast -->
+  <div id="toast" role="status" hidden
+    class="fixed inset-x-3 z-20 mx-auto flex max-w-md items-center gap-2 rounded-xl bg-ink py-2 pl-4 pr-2 text-stone shadow-xl shadow-ink/30 transition duration-300"
+    style="bottom: calc(0.75rem + env(safe-area-inset-bottom));">
+    <p class="flex-1 text-sm font-medium leading-snug">Please note that some items listed may be sold out.</p>
+    <button id="toastClose" type="button" aria-label="Dismiss notice" class="h-10 w-10 shrink-0 rounded-lg text-2xl leading-none">&times;</button>
+  </div>
+
+  <script src="prints-data.js"></script>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const prints = typeof PRINTS !== 'undefined' && Array.isArray(PRINTS) ? PRINTS : null;
+    let current = null; // print shown in the lightbox
+    const state = { query: '', category: 'All', series: 'All' };
+
+    // Lowercase and strip accents, so "pokemon" matches "Pokémon"
+    const normalise = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const unique = (list) => [...new Set(list.filter(Boolean))];
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function placeholder(print) {
+      const box = el('div', 'flex h-full w-full flex-col items-center justify-center gap-2 border border-ink/20 bg-ink/10 p-4 text-center');
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', `${print.title} (image coming soon)`);
+      box.append(
+        el('span', 'text-2xl font-extrabold tracking-tight text-ink/40', 'A3'),
+        el('span', 'text-xs font-semibold text-ink/70', 'Image coming soon')
+      );
+      return box;
+    }
+
+    function artwork(print, lazy, small) {
+      const fallback = () => small ? el('div', 'flex h-full w-full items-center justify-center bg-ink/10 text-sm font-bold text-ink/50', 'A3') : placeholder(print);
+      if (!print.image) return fallback();
+      const img = el('img', 'h-full w-full object-cover');
+      img.alt = print.title;
+      if (lazy) img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = () => img.replaceWith(fallback());
+      img.src = print.image;
+      return img;
+    }
+
+    /* ---------- My Picks (saved on this device) ---------- */
+    const PICKS_KEY = 'mattcomms-picks';
+    const SINGLE = 30;
+    const BUNDLES = [[4, 60], [6, 90], [8, 120]]; // [prints, price] - keep in step with the Pricing modal
+    const BOOKMARK = '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+    let picks = new Map(); // print id (as text) -> quantity
+
+    function loadPicks() {
+      try {
+        const known = new Set((prints || []).map((p) => String(p.id)));
+        const saved = JSON.parse(localStorage.getItem(PICKS_KEY)) || [];
+        picks = new Map(saved.filter(([id, q]) => known.has(id) && Number.isInteger(q) && q > 0));
+      } catch (e) { /* storage blocked or unreadable: keep what is in memory */ }
+    }
+
+    function setQty(print, qty) {
+      if (qty > 0) picks.set(String(print.id), Math.min(qty, 99));
+      else picks.delete(String(print.id));
+      savePicks();
+    }
+
+    function savePicks() {
+      try { localStorage.setItem(PICKS_KEY, JSON.stringify([...picks])); } catch (e) { /* storage blocked */ }
+      renderPicks();
+    }
+
+    const toggle = (print) => setQty(print, picks.has(String(print.id)) ? 0 : 1);
+
+    // Cheapest price for exactly n prints, combining bundles and singles
+    function priceFor(n) {
+      const best = [0];
+      for (let i = 1; i <= n; i++) {
+        best[i] = best[i - 1] + SINGLE;
+        BUNDLES.forEach(([size, price]) => { if (size <= i) best[i] = Math.min(best[i], best[i - size] + price); });
+      }
+      return best[n];
+    }
+
+    function nudge(n) {
+      if (!n) return '';
+      const now = priceFor(n);
+      // Most extra prints (up to 3) that cost nothing more
+      for (let k = 3; k > 0; k--) {
+        const next = priceFor(n + k);
+        const more = `Add ${k} more print${k > 1 ? 's' : ''}`;
+        if (next < now) return `${more} and pay $${now - next} less.`;
+        if (next === now) return `${more} at no extra cost!`;
+      }
+      if (n < 4) return `Add ${4 - n} more to get 4 prints for $60.`;
+      return '';
+    }
+
+    function renderPicks() {
+      const chosen = (prints || []).filter((p) => picks.has(String(p.id)));
+      const total = chosen.reduce((sum, p) => sum + picks.get(String(p.id)), 0);
+
+      document.querySelectorAll('[data-save]').forEach((b) => b.setAttribute('aria-pressed', picks.has(b.dataset.save)));
+      if (current) {
+        const saved = picks.has(String(current.id));
+        $('artSave').setAttribute('aria-pressed', saved);
+        $('artSave').textContent = saved ? 'Saved to My Picks ✓' : 'Save to My Picks';
+      }
+
+      $('picksCount').textContent = total;
+      $('picksBtn').setAttribute('aria-label', `My Picks, ${total} saved`);
+
+      // Remember which control had focus, since the rows are rebuilt
+      const focused = document.activeElement?.dataset?.key;
+
+      $('picksList').replaceChildren(...chosen.map((print) => {
+        const qty = picks.get(String(print.id));
+        const row = el('li', 'flex gap-3 py-3');
+        const thumb = el('div', 'aspect-[1/1.414] w-16 shrink-0 self-start overflow-hidden rounded');
+        thumb.append(artwork(print, false, true));
+
+        const info = el('div', 'min-w-0 flex-1');
+        info.append(el('p', 'font-bold leading-snug break-words', print.title), el('p', 'text-sm text-ink/75', print.series));
+
+        const controls = el('div', 'mt-2 flex items-center gap-1');
+        const control = (key, text, label, action, extra) => {
+          const b = el('button', `h-10 rounded-lg border border-ink/30 font-semibold disabled:opacity-30 ${extra}`, text);
+          b.type = 'button';
+          b.dataset.key = `${key}-${print.id}`;
+          b.setAttribute('aria-label', `${label}: ${print.title}`);
+          b.addEventListener('click', action);
+          return b;
+        };
+        const minus = control('minus', '−', 'One less', () => setQty(print, qty - 1), 'w-10 text-lg');
+        minus.disabled = qty === 1;
+        controls.append(
+          minus,
+          el('span', 'w-8 text-center font-bold', qty),
+          control('plus', '+', 'One more', () => setQty(print, qty + 1), 'w-10 text-lg'),
+          control('remove', 'Remove', 'Remove', () => setQty(print, 0), 'ml-auto px-3 text-sm')
+        );
+        info.append(controls);
+        row.append(thumb, info);
+        return row;
+      }));
+
+      if (focused) document.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+
+      $('picksEmpty').hidden = total > 0;
+      $('clearPicks').hidden = $('picksSummary').hidden = total === 0;
+      const cost = priceFor(total);
+      const saving = total * SINGLE - cost;
+      $('picksQty').textContent = `${total} ${total === 1 ? 'print' : 'prints'}`;
+      $('picksTotal').textContent = `$${cost}`;
+      $('picksSaving').textContent = saving ? `Bundle saving: $${saving}` : '';
+      $('picksNudge').textContent = nudge(total);
+      $('picksNudge').hidden = !nudge(total);
+    }
+
+    /* ---------- Cards (built once, then shown or hidden) ---------- */
+    const cards = (prints || []).map((print) => {
+      const li = el('li', 'relative min-w-0');
+      const button = el('button', 'group block w-full text-left rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+
+      const frame = el('div', 'aspect-[1/1.414] overflow-hidden rounded-lg bg-ink/5 ring-1 ring-ink/15 transition group-active:scale-[.98] group-hover:ring-ink/50');
+      frame.append(artwork(print, true));
+
+      button.append(
+        frame,
+        el('span', 'mt-2 block text-sm font-bold leading-snug break-words', print.title),
+        el('span', 'mt-1 inline-block max-w-full truncate rounded border border-ink/25 px-1.5 py-0.5 align-top text-[11px] font-medium text-ink/80', print.series)
+      );
+      button.addEventListener('click', () => openArt(print));
+      const save = el('button', 'save-btn absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-stone text-ink shadow-md ring-1 ring-ink/30 active:scale-90 transition');
+      save.type = 'button';
+      save.dataset.save = print.id;
+      save.setAttribute('aria-label', `Save ${print.title} to My Picks`);
+      save.innerHTML = BOOKMARK;
+      save.addEventListener('click', () => toggle(print));
+
+      li.append(button, save);
+      $('grid').append(li);
+
+      return { print, li, haystack: normalise(`${print.title} ${print.series} ${print.category}`) };
+    });
+
+    /* ---------- Filters ---------- */
+    const categories = ['All', ...unique((prints || []).map((p) => p.category))];
+
+    categories.forEach((name) => {
+      const pill = el('button', '', name);
+      pill.type = 'button';
+      pill.dataset.category = name;
+      pill.addEventListener('click', () => {
+        state.category = name;
+        state.series = 'All';
+        fillSeries();
+        render();
+        pill.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+      $('categories').append(pill);
+    });
+
+    function fillSeries() {
+      const names = unique((prints || [])
+        .filter((p) => state.category === 'All' || p.category === state.category)
+        .map((p) => p.series))
+        .sort((a, b) => a.localeCompare(b));
+      $('series').replaceChildren(
+        new Option('All shows, movies', 'All'),
+        ...names.map((n) => new Option(n, n))
+      );
+      $('series').value = state.series;
+    }
+
+    function render() {
+      // Every word typed must appear somewhere in title, series or category
+      const words = normalise(state.query).split(/\s+/).filter(Boolean);
+      let shown = 0;
+
+      cards.forEach(({ print, li, haystack }) => {
+        const match =
+          (state.category === 'All' || print.category === state.category) &&
+          (state.series === 'All' || print.series === state.series) &&
+          words.every((w) => haystack.includes(w));
+        li.hidden = !match;
+        if (match) shown++;
+      });
+
+      [...$('categories').children].forEach((pill) => {
+        const active = pill.dataset.category === state.category;
+        pill.setAttribute('aria-pressed', active);
+        pill.className = 'h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition ' +
+          (active ? 'border-ink bg-ink text-stone' : 'border-ink/30 text-ink hover:border-ink');
+      });
+
+      $('clearSearch').hidden = !$('search').value;
+      $('count').textContent = `${shown} ${shown === 1 ? 'print' : 'prints'}`;
+      $('empty').hidden = shown > 0;
+    }
+
+    $('search').addEventListener('input', (e) => { state.query = e.target.value; render(); });
+    $('search').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('clearSearch').addEventListener('click', () => {
+      $('search').value = state.query = '';
+      render();
+      $('search').focus();
+    });
+    $('series').addEventListener('change', (e) => { state.series = e.target.value; render(); });
+    $('reset').addEventListener('click', () => {
+      Object.assign(state, { query: '', category: 'All', series: 'All' });
+      $('search').value = '';
+      fillSeries();
+      render();
+      $('categories').scrollLeft = 0;
+    });
+
+    /* ---------- Modals (native <dialog> handles Escape and focus) ---------- */
+    function openArt(print) {
+      current = print;
+      renderPicks();
+      $('artFrame').replaceChildren(artwork(print, false));
+      $('artTitle').textContent = print.title;
+      $('artMeta').textContent = `${print.series} · ${print.category}`;
+      $('artModal').showModal();
+    }
+
+    $('artSave').addEventListener('click', () => toggle(current));
+    $('picksBtn').addEventListener('click', () => $('picksModal').showModal());
+    $('clearPicks').addEventListener('click', () => {
+      if (confirm('Clear all your picks?')) { picks.clear(); savePicks(); }
+    });
+    // Stay in step with other tabs and with pages restored by the back button
+    window.addEventListener('storage', () => { loadPicks(); renderPicks(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { loadPicks(); renderPicks(); } });
+
+    $('pricingBtn').addEventListener('click', () => $('pricingModal').showModal());
+
+    document.querySelectorAll('dialog').forEach((dialog) => {
+      // A tap on the backdrop targets the dialog itself; its content covers the rest
+      let startedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { startedOutside = e.target === dialog; });
+      dialog.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]') || (startedOutside && e.target === dialog)) dialog.close();
+      });
+    });
+
+    /* ---------- Toast ---------- */
+    const TOAST_KEY = 'mattcomms-soldout-dismissed';
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(TOAST_KEY) === '1'; } catch (e) { /* storage blocked */ }
+    $('toast').hidden = dismissed;
+    if (dismissed) $('main').classList.replace('pb-32', 'pb-10');
+
+    $('toastClose').addEventListener('click', () => {
+      try { sessionStorage.setItem(TOAST_KEY, '1'); } catch (e) { /* storage blocked */ }
+      $('toast').classList.add('translate-y-6', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => { $('toast').hidden = true; }, 300);
+    });
+
+    /* ---------- Start ---------- */
+    fillSeries();
+    render();
+    loadPicks();
+    renderPicks();
+
+    if (!prints) {
+      $('empty').hidden = false;
+      $('empty').replaceChildren(el('p', 'font-medium', 'The print list couldn’t be loaded. Please refresh the page.'));
+      $('count').textContent = '';
+    }
+  })();
+  </script>
+</body>
+</html>
