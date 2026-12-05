@@ -13,7 +13,6 @@
   All prints are A3 with shared pricing, so there are no price or size fields.
 */
 const PRINTS = [
-  { id: 1,  title: "Gojo",        series: "Jujutsu Kaisen",       category: "Anime",    image: "images/gojo.jpg" },
   { id: 2,  title: "Maki",       series: "Jujutsu Kaisen",       category: "Anime",    image: "images/maki.jpg" },
   { id: 3,  title: "Yuta",       series: "Jujutsu Kaisen",       category: "Anime",    image: "images/yuta.jpg" },
   { id: 4,  title: "Yuji",        series: "Jujutsu Kaisen",       category: "Anime",    image: "images/yuji.jpg" },
